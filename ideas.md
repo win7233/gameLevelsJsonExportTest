@@ -11,8 +11,15 @@
 Level {
     backgroundImage : path/to/background_image.jpg,
     foregroundImage : path/to/foreground_image.jpg,
-    foregroundCollisionMapCalls = [ ??
-        
-    ]
+    foregroundCollisionMapCalls = {
+            {
+                "type" = Rect,
+                pointSets = [
+                    {(200,100,200),(200,100,200),(200,100,200),(200,100,200)},
+                    {(220,100,200),(200,100,200),(200,100,200),(200,100,200)},
+                    {(80, 100,200),(200,100,200),(200,100,200),(200,100,200)},
+                    {(600,100,200),(200,100,200),(200,100,200),(200,100,200)}
+                ],
+    }
 }
 ```
