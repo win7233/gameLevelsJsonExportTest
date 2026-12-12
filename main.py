@@ -11,6 +11,7 @@ clock = pygame.time.Clock()
 class Screen:
 	def __init__(self, backgroundColour, screenNumber):
 		self.screenNumber = screenNumber #make screenNumber an object attribute
+		self.backgroundColour = backgroundColour # make backgroundColour an object attr
 
 		# try/except loop to find a background image and use the fallback if if there isn't one
 		try:
@@ -33,6 +34,7 @@ class Screen:
 		"""returns all the data of this object as a dictionary"""
 		return {
 			"screenNumber" : self.screenNumber,
+			"backgroundColour" : self.backgroundColour,
 		}
 	@classmethod
 	def from_dict(cls, data):
@@ -84,9 +86,7 @@ class Level:
 	def __init__(self):
 		"""create a list of screens"""
 		self._screensList = []
-		for i in range(10):
-			currentlyGeneratedScreen = Screen((random.randint(0,255),random.randint(0,255),random.randint(0,255)),i)
-			self._screensList.append(currentlyGeneratedScreen)
+		self.readScreensFromJSON()
 		self._currentScreen = self._screensList[0] # make current level variable and set it to the first level in the list
 		"""create a player"""
 		self.adventurer = Player()
@@ -108,14 +108,15 @@ class Level:
 
 	def switchToNextLevel(self):
 		"""
-		checks if there is a next level and switches to it if able. does nothing if unable
+		checks if there is a next level and switches to it if able. sets the players x to the opposite side
+		does nothing if unable
 		"""
 		i = self._currentScreen.screenNumber +1 # i is the prospective next level number
 		if i == self._screensList[-1].screenNumber +1: # if the current level thats about to be selected is the last number just exit
 			return
 		else:
 			self._currentScreen = self._screensList[i]
-			self.adventurer.x = 0
+			self.adventurer.x = WIDTH
 
 	def switchToPreviousLevel(self):
 		"""
@@ -128,6 +129,53 @@ class Level:
 		else:
 			self.adventurer.x = WIDTH -1
 			self._currentScreen = self._screensList[i]
+
+	# === JSON read/write handling ===
+	def writeScreensToJSON(self):
+		"""
+		writes the current screens to a JSON file called dump.json
+		"""
+		screensListCopy = [] # create a temp list
+		# iterate through the current screensList
+		for i in self._screensList[:]:
+			screensListCopy.append(i.to_dict())
+		with open("dump.json", mode="w") as file:
+			file.write(json.dumps(screensListCopy, indent=4))
+
+	def readScreensFromJSON(self):
+		"""
+		reads a list from a file called dump.json (that was writen with writeScreensToJSON)
+		iterates through the list contained in that file and recreates the json file contained in it
+		has checks for json decode and filenotfound errors so the game can continue and just reset the stuff
+		"""
+		try:
+			with open("dump.json", mode="r") as file: 		#<open dump.json
+				screensOutList = json.load(file) 		#<read the dump.json file (this list contains dictionaries
+				self.readScreensFromJSON()
+			screensReturnsList = [] 				#<will be filled with Screen objects created from the dictionaries in screensOutList
+			for i in screensOutList:
+				screensReturnsList.append(Screen.from_dict(i))	#<take the dictionaries that are in screensOutList (from the json file) and turn them into Screens
+			self._screensList = screensReturnsList
+		except FileNotFoundError as missingFileError:
+			self.fallBackRecreateScreensList()
+			print(f"Error: {missingFileError} \nClarification: File dump.json not found, starting fresh and then recreating it")
+		except json.JSONDecodeError as decodeError:
+			self.fallBackRecreateScreensList()
+			print(f"Error: {decodeError} \nClarification: File dump.json was corrupt, starting fresh and then recreating it")
+
+	# fallback just in case something goes wrong in screen loading
+	def fallBackRecreateScreensList(self):
+		"""
+		generates screens fresh
+		called if something goes wrong in loading the screens data file
+		creates a new screens list and then writes that file to json
+		"""
+		tempScreensList = []
+		for i in range(10):
+			currentlyGeneratedScreen = Screen((random.randint(0,255),random.randint(0,255),random.randint(0,255)),i)
+			tempScreensList.append(currentlyGeneratedScreen)
+		self._screensList = tempScreensList
+		self.writeScreensToJSON()
 
 
 def main():
@@ -142,6 +190,8 @@ def main():
 			if event.type == pygame.KEYDOWN:
 				if event.key == pygame.K_q:
 					running = False
+				elif event.key == pygame.K_w:
+					world.writeScreensToJSON()
 		world.update()
 		pygame.display.flip()
 	pygame.quit()
