@@ -14,7 +14,7 @@ class Screen:
 		except FileNotFoundError as e:
 			print(f"Error: {e}")
 			print(f"Clarification: file was not found when trying to load a background image during level {self.screenNumber} initialization. \nUsing fallback instead")
-			self.backgroundImage = pygame.image.load(os.path.join('Assets','Backgrounds','fallBack'))
+			self.backgroundImage = pygame.image.load(os.path.join('Assets','Backgrounds','fallBack.jpg'))
 		self.backgroundImage = self.backgroundImage.convert() # convert it to a surface bitmap for performance reasons
 
 		self.backgroundColour = backgroundColour
