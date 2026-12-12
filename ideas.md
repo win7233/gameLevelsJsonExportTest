@@ -1,7 +1,7 @@
 # levels model
 ## features:
-- [ ] each level has its own drawBackground() and spawnEnemies() methods
-- [ ] each level has its own modifiers
+- [x] each level has its own drawBackground() method
+- [ ] each level has its own spawnEnemies() method
 - [ ] levels can be completely written to json and created from json (background images, foreground images)
 - [ ] universe class that knows the order levels should be in (wraps a list)
 

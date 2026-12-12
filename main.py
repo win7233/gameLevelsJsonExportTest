@@ -3,6 +3,10 @@ import json, math, pygame, random
 import os
 
 WIDTH, HEIGHT = 1280, 800
+# initialization of basic unchanging things
+pygame.init()
+displaySurface = pygame.display.set_mode((WIDTH,HEIGHT))
+clock = pygame.time.Clock()
 
 class Screen:
 	def __init__(self, backgroundColour, screenNumber):
@@ -13,7 +17,7 @@ class Screen:
 			self.backgroundImage = pygame.image.load(os.path.join('Assets','Backgrounds',f'{self.screenNumber}'))
 		except FileNotFoundError as e:
 			print(f"Error: {e}")
-			print(f"Clarification: file was not found when trying to load a background image during level {self.screenNumber} initialization. \nUsing fallback instead")
+			print(f"Clarification: file was not found when trying to load a background image during screen {self.screenNumber} initialization. \nUsing fallback instead")
 			self.backgroundImage = pygame.image.load(os.path.join('Assets','Backgrounds','fallBack.jpg'))
 		self.backgroundImage = self.backgroundImage.convert() # convert it to a surface bitmap for performance reasons
 
@@ -21,15 +25,14 @@ class Screen:
 	def drawBackground(self, displaySurface):
 		displaySurface.fill(self.backgroundColour)
 		try:
-			displaySurface.blit(self.backgroundImage,(0,0))
+			displaySurface.blit(self.backgroundImage)
 		except FileNotFoundError as e:
 			print(f"Error: {e}")
 			print(f"Clarification: file not found when trying to blit the backgroundImage to displaySurface in Level.drawBackground")
 	def to_dict(self):
-		"""returns all the data of the file as a dictionary"""
+		"""returns all the data of this object as a dictionary"""
 		return {
 			"screenNumber" : self.screenNumber,
-			"backgroundColour" : self.backgroundColour,
 		}
 	@classmethod
 	def from_dict(cls, data):
@@ -39,12 +42,26 @@ class Screen:
 		return cls(backgroundColour, screenNumber)
 
 class Player:
-	def __init__(self, currentLevel):
-		self.x = WIDTH/2
-		self.y = HEIGHT/2
-		self.speed = 5
+	def __init__(self):
+		self._x = WIDTH/2
+		self._y = HEIGHT/2
+		self.speed = 8
 		self.radius = 12
-		self.currentLevel = currentLevel
+	# === PROPERTIES===
+	@property
+	def x(self):
+		return self._x
+	@property
+	def y(self):
+		return self._y
+	# === SETTERS ===
+	@x.setter
+	def x(self,other):
+		self._x = max(0,min(other,WIDTH))
+	@y.setter
+	def y(self,other):
+		self._y = max(0,min(other,HEIGHT))
+	# === OTHER METHODS ===
 	def update(self):
 		global currentLevel
 		keys = pygame.key.get_pressed()
@@ -58,8 +75,6 @@ class Player:
 			self.y -= self.speed
 		if keys[pygame.K_DOWN]:
 			self.y += self.speed
-		self.x = max(0, min(self.x,WIDTH))
-		self.y = max(0, min(self.y,HEIGHT))
 
 	def draw(self, displaySurface):
 		pygame.draw.circle(displaySurface, "red", (self.x, self.y), self.radius)
@@ -74,20 +89,20 @@ class Level:
 			self._screensList.append(currentlyGeneratedScreen)
 		self._currentScreen = self._screensList[0] # make current level variable and set it to the first level in the list
 		"""create a player"""
-		self.adventurer = Player(self)
+		self.adventurer = Player()
 
 	def update(self):
 		# update player position
 		self.adventurer.update()
 		# update check if player is offscreen and fix if they arent
 		if self.adventurer.x == WIDTH:
-			self.adventurer.x = 0
 			self.switchToNextLevel()
 		elif self.adventurer.x == 0:
-			self.adventurer.x = WIDTH
 			self.switchToPreviousLevel()
 		
+		# === Draw Background ===
 		self._currentScreen.drawBackground(displaySurface)
+		# === Draw everything else ===
 		self.adventurer.draw(displaySurface)
 		
 
@@ -98,8 +113,9 @@ class Level:
 		i = self._currentScreen.screenNumber +1 # i is the prospective next level number
 		if i == self._screensList[-1].screenNumber +1: # if the current level thats about to be selected is the last number just exit
 			return
-		self._currentScreen = self._screensList[i]
-		self.adventurer._x = 0
+		else:
+			self._currentScreen = self._screensList[i]
+			self.adventurer.x = 0
 
 	def switchToPreviousLevel(self):
 		"""
@@ -109,12 +125,10 @@ class Level:
 		# check if the current level thats about to be selected exists and if it doesn't, just change nothing
 		if i == -1:
 			return
-		self._currentScreen = self._screensList[i]
-		self.adventurer._y = WIDTH
+		else:
+			self.adventurer.x = WIDTH -1
+			self._currentScreen = self._screensList[i]
 
-pygame.init()
-displaySurface = pygame.display.set_mode((WIDTH,HEIGHT))
-clock = pygame.time.Clock()
 
 def main():
 	world = Level()
