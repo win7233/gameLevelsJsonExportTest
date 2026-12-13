@@ -116,7 +116,7 @@ class Level:
 			return
 		else:
 			self._currentScreen = self._screensList[i]
-			self.adventurer.x = WIDTH
+			self.adventurer.x = 0
 
 	def switchToPreviousLevel(self):
 		"""
@@ -151,14 +151,15 @@ class Level:
 		try:
 			with open("dump.json", mode="r") as file: 		#<open dump.json
 				screensOutList = json.load(file) 		#<read the dump.json file (this list contains dictionaries
-				self.readScreensFromJSON()
 			screensReturnsList = [] 				#<will be filled with Screen objects created from the dictionaries in screensOutList
 			for i in screensOutList:
 				screensReturnsList.append(Screen.from_dict(i))	#<take the dictionaries that are in screensOutList (from the json file) and turn them into Screens
 			self._screensList = screensReturnsList
+
 		except FileNotFoundError as missingFileError:
 			self.fallBackRecreateScreensList()
 			print(f"Error: {missingFileError} \nClarification: File dump.json not found, starting fresh and then recreating it")
+
 		except json.JSONDecodeError as decodeError:
 			self.fallBackRecreateScreensList()
 			print(f"Error: {decodeError} \nClarification: File dump.json was corrupt, starting fresh and then recreating it")
