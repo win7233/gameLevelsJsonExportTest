@@ -1,3 +1,4 @@
+# === IMPORTS & INIT ===
 from functools import lru_cache
 import json, math, pygame, random
 import os
@@ -23,6 +24,7 @@ class Screen:
 		self.backgroundImage = self.backgroundImage.convert() # convert it to a surface bitmap for performance reasons
 
 		self.backgroundColour = backgroundColour
+
 	def drawBackground(self, displaySurface):
 		displaySurface.fill(self.backgroundColour)
 		try:
@@ -30,6 +32,7 @@ class Screen:
 		except FileNotFoundError as e:
 			print(f"Error: {e}")
 			print(f"Clarification: file not found when trying to blit the backgroundImage to displaySurface in Level.drawBackground")
+	# == dictionary imports and exports ===
 	def to_dict(self):
 		"""returns all the data of this object as a dictionary"""
 		return {
@@ -157,12 +160,14 @@ class Level:
 			self._screensList = screensReturnsList
 
 		except FileNotFoundError as missingFileError:
-			self.fallBackRecreateScreensList()
-			print(f"Error: {missingFileError} \nClarification: File dump.json not found, starting fresh and then recreating it")
+			# self.fallBackRecreateScreensList()
+			print(f"Error: {missingFileError} \nClarification: File dump.json not found, starting fresh, closing gracefully")
+			exit()
 
 		except json.JSONDecodeError as decodeError:
-			self.fallBackRecreateScreensList()
-			print(f"Error: {decodeError} \nClarification: File dump.json was corrupt, starting fresh and then recreating it")
+			# self.fallBackRecreateScreensList()
+			print(f"Error: {decodeError} \nClarification: File dump.json was corrupt, closing gracefully")
+			exit()
 
 	# fallback just in case something goes wrong in screen loading
 	def fallBackRecreateScreensList(self):
@@ -176,7 +181,6 @@ class Level:
 			currentlyGeneratedScreen = Screen((random.randint(0,255),random.randint(0,255),random.randint(0,255)),i)
 			tempScreensList.append(currentlyGeneratedScreen)
 		self._screensList = tempScreensList
-		self.writeScreensToJSON()
 
 
 def main():
