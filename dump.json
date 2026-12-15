@@ -1,0 +1,82 @@
+[
+    {
+        "screenNumber": 0,
+        "backgroundColour": [
+            55,
+            10,
+            136
+        ]
+    },
+    {
+        "screenNumber": 1,
+        "backgroundColour": [
+            237,
+            4,
+            199
+        ]
+    },
+    {
+        "screenNumber": 2,
+        "backgroundColour": [
+            98,
+            156,
+            78
+        ]
+    },
+    {
+        "screenNumber": 3,
+        "backgroundColour": [
+            157,
+            115,
+            159
+        ]
+    },
+    {
+        "screenNumber": 4,
+        "backgroundColour": [
+            103,
+            165,
+            93
+        ]
+    },
+    {
+        "screenNumber": 5,
+        "backgroundColour": [
+            191,
+            210,
+            169
+        ]
+    },
+    {
+        "screenNumber": 6,
+        "backgroundColour": [
+            89,
+            254,
+            25
+        ]
+    },
+    {
+        "screenNumber": 7,
+        "backgroundColour": [
+            205,
+            54,
+            65
+        ]
+    },
+    {
+        "screenNumber": 8,
+        "backgroundColour": [
+            113,
+            32,
+            88
+        ]
+    },
+    {
+        "screenNumber": 9,
+        "backgroundColour": [
+            55,
+            15,
+            167
+        ]
+    }
+]
